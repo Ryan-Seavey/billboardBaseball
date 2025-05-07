@@ -48,7 +48,7 @@ int main()
 
     raylib::Texture2D bill("../shiv.png");     // Our texture billboard
     raylib::Vector3 billPosition(0.0f, 2.0f, 0.0f);                // Position where draw billboard
-
+    DisableCursor();
     // Main game loop
     while (!window.ShouldClose())    // Detect window close button or ESC key
     {
@@ -64,11 +64,12 @@ int main()
             {
                 ClearBackground(RAYWHITE);
 
-
                 camera.BeginMode();
                 {
-                    DrawGrid(10, 1.0f);        // Draw a grid
-                    bill.DrawBillboard(camera, billPosition, 8.0f);
+                    DrawPlane({0.0f, 0.0f, 0.0f}, {10.0f, 10.0f}, GREEN);
+                    //DrawGrid(10, 1.0f);        // Draw a grid
+                    bill.DrawBillboard(camera, billPosition, 2.0f);
+
                 }
                 camera.EndMode();
 
