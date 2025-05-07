@@ -1,4 +1,5 @@
 #include <raylib-cpp/raylib-cpp.hpp>
+#include "Baseball.hpp"
 
 /*******************************************************************************************
 *
@@ -22,6 +23,8 @@
 int screenWidth = 800;
 int screenHeight = 450;
 
+const raylib::Vector3 PITCHER_POSITION(0.0f, 1.0f, 0.0f);                // Position where draw billboard
+const raylib::Vector3 BATTER_POSITION(5.0f, 1.0f, 5.0f);
 //----------------------------------------------------------------------------------
 // Module Functions Declaration
 //----------------------------------------------------------------------------------
@@ -40,15 +43,18 @@ int main()
     //--------------------------------------------------------------------------------------
 
     raylib::Camera camera(
-    raylib::Vector3(5.0f, 4.0f, 5.0f),
-    raylib::Vector3(0.0f, 2.0f, 0.0f),
+    BATTER_POSITION + raylib::Vector3(3.0f, 2.0f, 3.0f),  // Back-left-up offset
+    BATTER_POSITION,  // Look at batter
     raylib::Vector3(0.0f, 1.0f, 0.0f),
     45.0f,
     CAMERA_PERSPECTIVE);
 
     raylib::Texture2D bill("../shiv.png");     // Our texture billboard
-    raylib::Vector3 billPosition(0.0f, 2.0f, 0.0f);                // Position where draw billboard
-    DisableCursor();
+    //DisableCursor();
+
+    std::vector<Baseball> baseballs;
+
+
     // Main game loop
     while (!window.ShouldClose())    // Detect window close button or ESC key
     {
@@ -57,7 +63,24 @@ int main()
             //----------------------------------------------------------------------------------
             // TODO: Update your variables here
             //----------------------------------------------------------------------------------
-            camera.Update(CAMERA_FREE);
+            camera.Update(CAMERA_CUSTOM);
+
+            float dt = GetFrameTime();
+
+            // Press SPACE to throw a baseball
+            if (IsKeyPressed(KEY_SPACE)) {
+                TraceLog(LOG_INFO,"Space pressed!");
+                raylib::Vector3 dir = (BATTER_POSITION - PITCHER_POSITION).Normalize();
+                baseballs.emplace_back(PITCHER_POSITION, dir * 10.0f);
+            }
+
+            // Update all baseballs
+            for (auto& ball : baseballs) {
+                ball.Update(dt);
+            }
+
+
+
             // Draw
             //----------------------------------------------------------------------------------
             BeginDrawing();
@@ -68,8 +91,12 @@ int main()
                 {
                     DrawPlane({0.0f, 0.0f, 0.0f}, {10.0f, 10.0f}, GREEN);
                     //DrawGrid(10, 1.0f);        // Draw a grid
-                    bill.DrawBillboard(camera, billPosition, 2.0f);
 
+
+                    for (const auto& ball : baseballs) {
+                         ball.Draw();
+                    }
+                    bill.DrawBillboard(camera, PITCHER_POSITION, 2.0f);
                 }
                 camera.EndMode();
 

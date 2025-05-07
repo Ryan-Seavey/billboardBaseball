@@ -5,6 +5,8 @@ set(CMAKE_CXX_STANDARD 23)
 
 find_package(raylib REQUIRED)
 
-add_executable(billboardBaseball main.cpp)
+add_executable(billboardBaseball main.cpp
+        Baseball.cpp
+        Baseball.hpp)
 
 target_link_libraries(billboardBaseball raylib)
