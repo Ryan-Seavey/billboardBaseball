@@ -7,6 +7,8 @@ find_package(raylib REQUIRED)
 
 add_executable(billboardBaseball main.cpp
         Baseball.cpp
-        Baseball.hpp)
+        Baseball.hpp
+        BaseballPlayer.cpp
+        BaseballPlayer.hpp)
 
 target_link_libraries(billboardBaseball raylib)
