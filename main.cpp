@@ -85,7 +85,7 @@ int main()
             //----------------------------------------------------------------------------------
             BeginDrawing();
             {
-                ClearBackground(RAYWHITE);
+                ClearBackground(SKYBLUE);
 
                 camera.BeginMode();
                 {
