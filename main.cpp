@@ -23,12 +23,14 @@
 int screenWidth = 800;
 int screenHeight = 450;
 
-const raylib::Vector3 PITCHER_POSITION(0.0f, 1.0f, 0.0f);                // Position where draw billboard
-const raylib::Vector3 BATTER_POSITION(-6.f, 1.0f, 0);
-const raylib::Vector3 FIRST_POSITION(0, 1,  6);
-const raylib::Vector3 SECOND_POSITION(6.f, 1.f, 0);
-const raylib::Vector3 THIRD_POSITION(0 ,1,-6);
-const raylib::Vector3& HOME_POSITION(BATTER_POSITION);
+inline constexpr float DISTANCE_BETWEEN_BASES{6.0f};
+inline constexpr float HEIGHT_OF_PLAYERS{1.0f};
+inline const raylib::Vector3 PITCHER_POSITION(0.0f, HEIGHT_OF_PLAYERS, 0.0f);                // Position where draw billboard
+inline const raylib::Vector3 BATTER_POSITION(-DISTANCE_BETWEEN_BASES, HEIGHT_OF_PLAYERS, 0);
+inline const raylib::Vector3 FIRST_POSITION(0, HEIGHT_OF_PLAYERS,  DISTANCE_BETWEEN_BASES);
+inline const raylib::Vector3 SECOND_POSITION(DISTANCE_BETWEEN_BASES, HEIGHT_OF_PLAYERS, 0);
+inline const raylib::Vector3 THIRD_POSITION(0 ,HEIGHT_OF_PLAYERS,-DISTANCE_BETWEEN_BASES);
+inline const raylib::Vector3& HOME_POSITION(BATTER_POSITION);
 //----------------------------------------------------------------------------------
 // Module Functions Declaration
 //----------------------------------------------------------------------------------
@@ -54,7 +56,7 @@ int main()
     CAMERA_PERSPECTIVE);
 
     raylib::Texture2D bill("../shiv.png");     // Our texture billboard
-    //DisableCursor();
+    DisableCursor();
 
     std::vector<Baseball> baseballs;
 
@@ -62,58 +64,58 @@ int main()
     // Main game loop
     while (!window.ShouldClose())    // Detect window close button or ESC key
     {
-        {
-            // Update
-            //----------------------------------------------------------------------------------
-            // TODO: Update your variables here
-            //----------------------------------------------------------------------------------
-            camera.Update(CAMERA_FREE);
+        // Update
+        //----------------------------------------------------------------------------------
+        // TODO: Update your variables here
+        //----------------------------------------------------------------------------------
+        camera.Update(CAMERA_FREE);
 
-            float dt = GetFrameTime();
+        float dt = GetFrameTime();
 
-            // Press SPACE to throw a baseball
-            if (IsKeyPressed(KEY_SPACE)) {
-                TraceLog(LOG_INFO,"Space pressed!");
-                raylib::Vector3 dir = (BATTER_POSITION - PITCHER_POSITION).Normalize();
-                baseballs.emplace_back(PITCHER_POSITION, dir * 10.0f);
-            }
-
-            // Update all baseballs
-            for (auto& ball : baseballs) {
-                ball.Update(dt);
-            }
-
-
-
-            // Draw
-            //----------------------------------------------------------------------------------
-            BeginDrawing();
-            {
-                ClearBackground(SKYBLUE);
-
-                camera.BeginMode();
-                {
-                    DrawPlane({0.0f, 0.0f, 0.0f}, {10.0f, 10.0f}, GREEN);
-                    //DrawGrid(10, 1.0f);        // Draw a grid
-
-                    DrawCubeV(FIRST_POSITION, {1,1,1}, RED);
-                    DrawCubeV(SECOND_POSITION, {1,1,1}, YELLOW);
-                    DrawCubeV(THIRD_POSITION, {1,1,1}, GREEN);
-
-                    for (const auto& ball : baseballs) {
-                         ball.Draw();
-                    }
-                    bill.DrawBillboard(camera, PITCHER_POSITION, 2.0f);
-                }
-                camera.EndMode();
-
-                DrawFPS(10, 10);
-                DrawText("Shiv Dedloc....", 160, 200, 20, LIGHTGRAY);
-
-            }
-            EndDrawing();
-            //----------------------------------------------------------------------------------
+        // Press SPACE to throw a baseball
+        if (IsKeyPressed(KEY_SPACE)) {
+            TraceLog(LOG_INFO,"Space pressed!");
+            raylib::Vector3 dir = (BATTER_POSITION - PITCHER_POSITION).Normalize();
+            baseballs.emplace_back(PITCHER_POSITION, dir * 10.0f);
         }
+
+        // Update all baseballs
+        for (auto& ball : baseballs) {
+            ball.Update(dt);
+        }
+
+
+
+        // Draw
+        //----------------------------------------------------------------------------------
+        BeginDrawing();
+        ClearBackground(SKYBLUE);
+
+        camera.BeginMode();
+        //WHERE IT ALL HAPPENS
+        {
+            { //DRAW FLOOR, BASES AND LINES THEREFOR
+                DrawPlane({0.0f, 0.0f, 0.0f}, {60.0f, 60.0f}, GREEN);
+                DrawCubeV(FIRST_POSITION, {1, 1, 1}, RED);
+                DrawCubeV(SECOND_POSITION, {1, 1, 1}, YELLOW);
+                DrawCubeV(THIRD_POSITION, {1, 1, 1}, VIOLET);
+                DrawLine3D(BATTER_POSITION, FIRST_POSITION, WHITE);
+                DrawLine3D(FIRST_POSITION, SECOND_POSITION, WHITE);
+                DrawLine3D(SECOND_POSITION, THIRD_POSITION, WHITE);
+                DrawLine3D(THIRD_POSITION, HOME_POSITION, WHITE);
+            }
+
+            for (const auto& ball : baseballs) {
+                 ball.Draw();
+            }
+            bill.DrawBillboard(camera, PITCHER_POSITION, 2.0f);
+        }
+        camera.EndMode();
+
+        DrawFPS(10, 10);
+        DrawText("Shiv Dedloc....", 160, 200, 20, LIGHTGRAY);
+        EndDrawing();
+        //----------------------------------------------------------------------------------
     }
     return 0;
 }
