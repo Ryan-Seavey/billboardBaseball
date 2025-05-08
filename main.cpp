@@ -24,7 +24,11 @@ int screenWidth = 800;
 int screenHeight = 450;
 
 const raylib::Vector3 PITCHER_POSITION(0.0f, 1.0f, 0.0f);                // Position where draw billboard
-const raylib::Vector3 BATTER_POSITION(5.0f, 1.0f, 5.0f);
+const raylib::Vector3 BATTER_POSITION(-6.f, 1.0f, 0);
+const raylib::Vector3 FIRST_POSITION(0, 1,  6);
+const raylib::Vector3 SECOND_POSITION(6.f, 1.f, 0);
+const raylib::Vector3 THIRD_POSITION(0 ,1,-6);
+const raylib::Vector3& HOME_POSITION(BATTER_POSITION);
 //----------------------------------------------------------------------------------
 // Module Functions Declaration
 //----------------------------------------------------------------------------------
@@ -43,8 +47,8 @@ int main()
     //--------------------------------------------------------------------------------------
 
     raylib::Camera camera(
-    BATTER_POSITION + raylib::Vector3(3.0f, 2.0f, 3.0f),  // Back-left-up offset
-    BATTER_POSITION,  // Look at batter
+    BATTER_POSITION,  // Back-left-up offset
+    PITCHER_POSITION,  // Look at batter
     raylib::Vector3(0.0f, 1.0f, 0.0f),
     45.0f,
     CAMERA_PERSPECTIVE);
@@ -63,7 +67,7 @@ int main()
             //----------------------------------------------------------------------------------
             // TODO: Update your variables here
             //----------------------------------------------------------------------------------
-            camera.Update(CAMERA_CUSTOM);
+            camera.Update(CAMERA_FREE);
 
             float dt = GetFrameTime();
 
@@ -92,6 +96,9 @@ int main()
                     DrawPlane({0.0f, 0.0f, 0.0f}, {10.0f, 10.0f}, GREEN);
                     //DrawGrid(10, 1.0f);        // Draw a grid
 
+                    DrawCubeV(FIRST_POSITION, {1,1,1}, RED);
+                    DrawCubeV(SECOND_POSITION, {1,1,1}, YELLOW);
+                    DrawCubeV(THIRD_POSITION, {1,1,1}, GREEN);
 
                     for (const auto& ball : baseballs) {
                          ball.Draw();
